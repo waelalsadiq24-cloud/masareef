@@ -1,5 +1,5 @@
 /* مصاريفي service worker: the app opens offline; data lives in the phone's storage, not here */
-const VERSION = "masareef-v1";
+const VERSION = "masareef-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", e => {
   // the page itself: network first so every update shows up, cache when offline
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, {cache: "no-store"}).then(res => {
         const copy = res.clone();
         caches.open(VERSION).then(c => c.put("./index.html", copy));
         return res;
