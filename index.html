@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: calm, exact banking app; numbers first, no decoration.
@@ -241,39 +241,149 @@ dialog .chk input{width:20px;height:20px;margin:0;accent-color:var(--primary)}
 .newcat{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}
 .newcat input{margin:0;font-size:1rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== professional layout: white app bar, navy patterned cards with gold badges, bottom navigation ===== */
+:root{
+  --bg:light-dark(#F3F5F9,#0A1220);
+  --surface:light-dark(#FFFFFF,#111B2C);
+  --surface2:light-dark(#F5F7FB,#16233A);
+  --ink:light-dark(#0F2238,#E7ECF4);
+  --muted:light-dark(#66758A,#94A3B8);
+  --line:light-dark(#E3E8F0,#22314A);
+  --navy:#0F2D4A; --navy2:#1C4A6E; --gold:#E2B864; --goldink:#3A2A08;
+  --primary:light-dark(#0F2D4A,#E2B864);
+  --primary-ink:light-dark(#FFFFFF,#2B1F05);
+  --sel:light-dark(#E8EEF6,#1B2A44);
+  --orange:light-dark(#B7791F,#E2B864);
+}
+body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap{padding-top:0}
+.appbar{display:flex;align-items:center;gap:12px;margin:0 -16px 16px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:relative}
+.appbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--navy) 0 33%,var(--gold) 33% 66%,var(--navy2) 66%)}
+.applogo{width:44px;height:44px;border-radius:12px;flex:none}
+.apptitle{display:flex;flex-direction:column;line-height:1.3}
+.apptitle b{font-size:1.2rem;font-weight:700;color:var(--ink)}
+.apptitle small{font-size:.8rem;color:var(--muted)}
+.appbar .installbtn{background:var(--gold);color:var(--goldink);box-shadow:none;padding:7px 12px;min-height:36px}
+.appbar .menubtn{border-color:var(--line);background:var(--surface2);color:var(--ink)}
+/* navy patterned card */
+.hcard,.voice{position:relative;overflow:hidden;color:#fff;border:0;border-radius:22px;
+  background:
+    radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.3px) 0 0/22px 22px,
+    repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),
+    linear-gradient(135deg,var(--navy2),var(--navy) 60%);
+  box-shadow:0 14px 30px -18px rgba(15,45,74,.75)}
+.hcard::before,.voice::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,#0B1A2B 0 33%,#fff 33% 66%,var(--gold) 66%);opacity:.9}
+.hero{margin:0 0 16px;padding:22px 18px 18px;border-bottom:0;--gold:#E2B864}
+.hc-top{display:flex;align-items:center;gap:12px}
+.badge{width:52px;height:52px;border-radius:14px;background:var(--gold);color:var(--goldink);display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+.hc-titles{display:flex;flex-direction:column;line-height:1.35;flex:1;min-width:0}
+.hc-titles small{color:var(--gold);font-size:.82rem}
+.hc-titles b{font-size:1.12rem;font-weight:700}
+.hero .monthnav{gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px}
+.hero .monthnav h1{font-size:.92rem;font-weight:600;padding:0 4px}
+.hero .nav-btn{width:32px;height:32px;border:0;background:transparent;font-size:1rem}
+.hc-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid var(--gold)}
+.hc-flabel{color:rgba(255,255,255,.7);font-size:.88rem;white-space:nowrap}
+.hero .total{margin:0;font-size:clamp(1.9rem,9vw,2.6rem);letter-spacing:.01em}
+.hero #todayLine{margin-top:10px}
+/* voice card in the same style */
+.voice{padding:20px 16px 16px;margin-bottom:18px}
+.voice .voice-head h2{color:#fff;font-size:1.08rem}
+.voice .voice-head h2::before{content:"";display:inline-block;width:38px;height:38px;margin-inline-end:10px;vertical-align:middle;border-radius:12px;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233A2A08' d='M12 2l1.8 5.6L19.5 9l-5.7 1.4L12 16l-1.8-5.6L4.5 9l5.7-1.4zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'/%3E%3C/svg%3E") center/22px no-repeat}
+.voice .mic{background:var(--gold);color:var(--goldink)}
+.voice .mic.on{background:#F87171;color:#fff}
+.voice textarea{background:rgba(255,255,255,.96);color:#0F2238;border-color:transparent}
+.voice textarea:focus{background:#fff;border-color:var(--gold)}
+.voice .hint{color:rgba(255,255,255,.72)}
+.voice .save{background:var(--gold);color:var(--goldink)}
+.voice .msg{color:#FCA5A5}
+.voice .vp{border-top-color:rgba(255,255,255,.18)}
+.voice .vp h3,.voice .vp .item .info div,.voice .vp .item .amt{color:#fff}
+.voice .vp .item{border-bottom-color:rgba(255,255,255,.12)}
+.voice .vp .item .info p{color:rgba(255,255,255,.65)}
+.voice .vp .item .ic{background:rgba(255,255,255,.1)}
+.voice .vp-total{border-top-color:rgba(255,255,255,.6);color:#fff}
+.voice .vp-total span:last-child{color:var(--gold)}
+.voice .vp-btns .ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.voice .del{color:rgba(255,255,255,.6)}
+/* white cards */
+.add,.fixed,.ledger,.bd,.day,.insight,.homecard,.empty{border-radius:20px;border-color:var(--line);box-shadow:0 2px 10px -6px rgba(15,34,56,.18)}
+.day-head span,.fixed-head span{color:var(--primary)}
+.save{background:var(--primary);color:var(--primary-ink)}
+/* bottom navigation */
+.bottomnav{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px -14px rgba(15,34,56,.4)}
+.bottomnav button{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--muted);font-size:.78rem;padding:6px 2px 2px;position:relative;min-height:54px}
+.bottomnav svg{width:26px;height:26px}
+.bottomnav button[aria-selected="true"]{color:var(--primary);font-weight:700}
+.bottomnav button[aria-selected="true"]::before{content:"";position:absolute;top:-7px;width:44px;height:4px;border-radius:0 0 4px 4px;background:var(--primary)}
+.mainnav{display:none}
+/* home tiles */
+.homecard{background:var(--surface);border:1px solid var(--line);padding:16px;margin-bottom:16px}
+.homecard h3{margin:0 0 4px;font-size:1.08rem}
+.homecard .sub{font-size:.85rem;margin-bottom:12px}
+.hc-box{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.hc-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.92rem}
+.hc-row b{font-variant-numeric:tabular-nums;color:var(--green)}
+.hc-row b.over{color:var(--danger)}
+.hc-bar{height:8px;border-radius:4px;background:var(--line);margin:10px 0 12px;overflow:hidden}
+.hc-bar span{display:block;height:100%;border-radius:4px;background:var(--green)}
+.hc-bar.over span{background:var(--danger)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tile b{display:block;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.tile small{color:var(--muted);font-size:.78rem}
+.tile.inc b{color:var(--green)} .tile.exp b{color:var(--danger)} .tile.sav b{color:var(--orange)}
+.topitems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ti{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 6px 10px;text-align:center}
+.ti .circ{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.15rem;color:var(--goldink);background:radial-gradient(circle at 30% 30%,#F3D79B,var(--gold));border:3px solid var(--surface);box-shadow:0 0 0 2px var(--gold)}
+.ti .nm{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti .am{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding:0 4px;font-size:.75rem;color:var(--muted)}
+.ti .am b{color:var(--orange);font-size:.92rem;font-variant-numeric:tabular-nums}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+@media (max-width:360px){.apptitle small{display:none}.hero .monthnav h1{font-size:.82rem}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="topbar">
-      <span class="appname">مصاريفي</span>
-      <span class="topgap"></span>
-      <button type="button" class="installbtn" id="installBtn">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
-        تثبيت التطبيق
-      </button>
-      <button type="button" class="menubtn" id="menuBtn" aria-label="بياناتي والنسخ الاحتياطي">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.1 7.1 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.8a.5.5 0 0 0 .49-.42l.36-2.54a7.1 7.1 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
-      </button>
+  <header class="appbar">
+    <img class="applogo" src="icon-192.png" alt="" width="44" height="44">
+    <div class="apptitle"><b>مصاريفي</b><small>حساباتك الشخصية بمكان واحد</small></div>
+    <span class="topgap"></span>
+    <button type="button" class="installbtn" id="installBtn">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+      تثبيت
+    </button>
+    <button type="button" class="menubtn" id="menuBtn" aria-label="بياناتي والنسخ الاحتياطي">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.1 7.1 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.8a.5.5 0 0 0 .49-.42l.36-2.54a7.1 7.1 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+    </button>
+  </header>
+
+  <section class="hcard hero" aria-label="ملخص الشهر">
+    <div class="hc-top">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h10A1.5 1.5 0 0 1 18 5.5V7h.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 4 17.5v-11ZM6.5 6a.5.5 0 0 0 0 1H16V6H6.5ZM16 12.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/></svg></span>
+      <div class="hc-titles"><small>حسابي الشهري</small><b id="bigLabel">مصاريف الشهر</b></div>
+      <div class="monthnav">
+        <button class="nav-btn" id="prevM" aria-label="الشهر السابق">›</button>
+        <h1 id="monthTitle">—</h1>
+        <button class="nav-btn" id="nextM" aria-label="الشهر التالي">‹</button>
+      </div>
     </div>
-    <div class="monthnav">
-      <button class="nav-btn" id="prevM" aria-label="الشهر السابق">›</button>
-      <h1 id="monthTitle">—</h1>
-      <button class="nav-btn" id="nextM" aria-label="الشهر التالي">‹</button>
+    <div class="hc-field">
+      <span class="hc-flabel" id="fieldLabel">المبلغ</span>
+      <div class="total" id="monthTotal">0<small>د.ع</small></div>
     </div>
-    <div class="tabs mainnav" role="tablist">
-      <button role="tab" id="navInc" aria-selected="false">الدخل</button>
-      <button role="tab" id="navExp" aria-selected="true">المصاريف</button>
-      <button role="tab" id="navSav" aria-selected="false">ادخار</button>
-      <button role="tab" id="navBal" aria-selected="false">المتبقي</button>
-    </div>
-    <p class="sub" id="bigLabel">مصاريف الشهر</p>
-    <div class="total" id="monthTotal" style="margin-top:0">0<small>د.ع</small></div>
     <p class="sub" id="todayLine">مصروف اليوم: 0 د.ع</p>
     <div class="stats" id="moneyRow"></div>
     <div id="budgetBox"></div>
-  </header>
+  </section>
+
+  <nav class="bottomnav" role="tablist" aria-label="أقسام التطبيق">
+    <button role="tab" id="navBal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/></svg><span>الرئيسية</span></button>
+    <button role="tab" id="navInc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-5 5m5-5 5 5"/></svg><span>الدخل</span></button>
+    <button role="tab" id="navExp" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-5-5m5 5 5-5"/></svg><span>المصاريف</span></button>
+    <button role="tab" id="navSav" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 9h16M5 9l1 10h12l1-10M8 9V6a4 4 0 0 1 8 0v3"/></svg><span>ادخار</span></button>
+    <button type="button" id="navMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>بياناتي</span></button>
+  </nav>
 
   <section class="add voice" aria-labelledby="voiceH">
     <div class="voice-head">
@@ -551,7 +661,7 @@ function setKind(k){
   $("note").placeholder = k==="inc" ? "مصدر الدخل (راتب، عمل…)" : "ملاحظة (اختياري)";
   $("saveBtn").textContent = k==="inc" ? "احفظ الدخل" : "احفظ المصروف";
 }
-let page = "exp";
+let page = "bal";
 function setPage(pg){ page = pg; render(); window.scrollTo(0,0); }
 $("navExp").onclick = ()=>setPage("exp");
 $("navInc").onclick = ()=>setPage("inc");
@@ -784,11 +894,11 @@ function render(){
     $("monthTotal").innerHTML = fmt(monthInc)+"<small>د.ع</small>";
     $("monthTotal").style.color = "";
   }else if(page==="sav"){
-    $("bigLabel").textContent = "مجموع الادخار";
+    $("bigLabel").textContent = "الادخار";
     $("monthTotal").innerHTML = fmt(savAll)+"<small>د.ع</small>";
     $("monthTotal").style.color = "var(--gold)";
   }else if(page==="bal"){
-    $("bigLabel").textContent = "المتبقي من هذا الشهر";
+    $("bigLabel").textContent = "رصيد الشهر";
     $("monthTotal").innerHTML = signed(balance)+"<small>د.ع</small>";
     $("monthTotal").style.color = balance<0 ? "var(--danger)" : "";
   }else{
@@ -797,6 +907,7 @@ function render(){
     $("monthTotal").style.color = "";
   }
 
+  $("fieldLabel").textContent = {inc:"اللي دخل", sav:"المدخر لحد هسه", bal:"المتبقي", exp:"المصروف"}[page] || "";
   // income page list
   const iv = $("incView"); iv.innerHTML = "";
   if(!incList.length){
@@ -845,6 +956,44 @@ function render(){
       (monthSav ? row(monthSav>0 ? "اللي ادخرته هذا الشهر" : "اللي سحبته من الادخار", monthSav>0 ? '<span class="neg">-'+fmt(monthSav)+'</span>' : '<span class="pos">+'+fmt(-monthSav)+'</span>') : '')+
       row("المتبقي من هذا الشهر", '<span class="'+(balance<0?'neg':'')+'">'+signed(balance)+'</span>', "big")+
     '</div>';
+
+  // home tiles: month summary + top items (الرئيسية)
+  {
+    const spentAll = total + Math.max(0, monthSav);
+    const pct = monthInc>0 ? Math.min(100, Math.round(spentAll/monthInc*100)) : 0;
+    const over = monthInc>0 && spentAll>monthInc;
+    const card = document.createElement("div"); card.className = "homecard";
+    card.innerHTML =
+      '<h3>ملخص الشهر</h3><p class="sub">شكد صرفت وادخرت من دخل هذا الشهر</p>'+
+      '<div class="hc-box">'+
+        '<div class="hc-row"><span>المصروف من الدخل</span><b class="'+(over?'over':'')+'">'+(monthInc>0 ? pct+"%" : "—")+'</b></div>'+
+        '<div class="hc-bar'+(over?' over':'')+'"><span style="width:'+(monthInc>0?pct:0)+'%"></span></div>'+
+        '<div class="tiles">'+
+          '<div class="tile inc"><b>'+fmt(monthInc)+'</b><small>الدخل</small></div>'+
+          '<div class="tile exp"><b>'+fmt(total)+'</b><small>المصاريف</small></div>'+
+          '<div class="tile sav"><b>'+fmt(Math.max(0,monthSav))+'</b><small>الادخار</small></div>'+
+        '</div>'+
+      '</div>';
+    $("balView").prepend(card);
+    const by = {};
+    mList.forEach(e=>{ const n = catOf(e).name; by[n] = (by[n]||0)+e.amount; });
+    fixed.forEach(f=>{ by[f.name] = (by[f.name]||0)+f.amount; });
+    const top = Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    if(top.length){
+      const tc = document.createElement("div"); tc.className = "homecard";
+      tc.innerHTML = '<h3>أكثر شي صرفت عليه</h3><p class="sub">المواد والمصاريف الثابتة لهذا الشهر</p><div class="topitems"></div>';
+      const grid = tc.querySelector(".topitems");
+      top.forEach(([n,a])=>{
+        const d = document.createElement("div"); d.className = "ti";
+        d.innerHTML = '<div class="circ"></div><div class="nm"></div><div class="am"><span>المبلغ</span><b></b></div>';
+        d.querySelector(".circ").textContent = (n.trim()[0]||"•");
+        d.querySelector(".nm").textContent = n;
+        d.querySelector(".am b").textContent = fmt(a);
+        grid.appendChild(d);
+      });
+      $("balView").appendChild(tc);
+    }
+  }
 
   // smart summary (المتبقي page)
   {
@@ -1257,6 +1406,7 @@ function toast(t){
 /* ---------- backup / restore ---------- */
 function backupData(){ return {app:"masareef", v:1, exported:new Date().toISOString(), expenses, budget:settings.budget||0, cats:settings.cats||null, fixed:settings.fixed||[]}; }
 function backupName(){ const d=new Date(); return "masareef-backup-"+ymd(d)+".json"; }
+$("navMenu").onclick = ()=> $("menuBtn").click();
 $("menuBtn").onclick = ()=>{ $("importMsg").textContent = ""; $("importText").value = ""; $("menuDlg").showModal(); updateMenuInfo(); };
 $("menuClose").onclick = ()=> $("menuDlg").close();
 function updateMenuInfo(){
