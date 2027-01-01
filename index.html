@@ -139,6 +139,10 @@ button{cursor:pointer}
 .voice textarea:focus{border-color:var(--primary);outline:none;background:var(--surface)}
 .voice .hint{font-size:.82rem;margin:6px 0 0}
 .mic{width:44px;height:44px;border-radius:999px;border:0;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center}
+.mic{width:60px;height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.mic svg{width:28px;height:28px;pointer-events:none}
+.mic.hold{transform:scale(1.18)}
+.mic.on{box-shadow:0 0 0 8px rgba(248,113,113,.28),0 0 0 16px rgba(248,113,113,.12)}
 .mic[hidden]{display:none}
 .mic.on{background:var(--danger);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
@@ -378,6 +382,8 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
 .fixrow .arrow{color:var(--muted)}
 .fixrow span:nth-child(3){flex:1;font-weight:600}
 .vp-hint{color:rgba(255,255,255,.65)!important;font-size:.8rem;margin:0 0 4px}
+.morebtn{display:block;width:100%;margin:0 0 16px;min-height:50px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--primary);font:inherit;font-weight:600;font-size:1rem}
+.morebtn[aria-expanded="true"]{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -1112,6 +1118,26 @@ function render(){
     }
   }
 
+  // simple home: only the month summary shows; everything else opens with "تفاصيل أكثر"
+  {
+    const bv = $("balView"), kids = [...bv.children];
+    if(kids.length>1){
+      const more = document.createElement("div"); more.id = "homeMore";
+      kids.slice(1).forEach(k=>more.appendChild(k));
+      let open = false; try{ open = localStorage.getItem("masareef-more")==="1"; }catch(_){}
+      more.hidden = !open;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "morebtn";
+      const sync = ()=>{ btn.textContent = more.hidden ? "تفاصيل أكثر ▾" : "إخفاء التفاصيل ▴"; btn.setAttribute("aria-expanded", String(!more.hidden)); };
+      sync();
+      btn.onclick = ()=>{
+        more.hidden = !more.hidden; sync();
+        try{ localStorage.setItem("masareef-more", more.hidden ? "0" : "1"); }catch(_){}
+        if(!more.hidden) setTimeout(()=>more.scrollIntoView({behavior:"smooth", block:"start"}), 50);
+      };
+      bv.appendChild(btn); bv.appendChild(more);
+    }
+  }
+
   const todayStr = ymd(now);
   const todayTotal = expenses.filter(e=>isExp(e) && e.date===todayStr).reduce((s,e)=>s+e.amount,0);
   $("todayLine").textContent = isCur ? "مصروف اليوم: "+fmt(todayTotal)+" د.ع" : "عدد مصاريف الشهر: "+mList.length;
@@ -1421,8 +1447,9 @@ $("voiceGo").onclick = async ()=>{
 };
 
 /* ---------- microphone: the browser's own speech recognition (Chrome / Edge / Samsung Internet / Safari) ---------- */
-const HINT_MIC = "دوس على المايك واحچي، مثلاً: عسل 25 ألف وخبز ألفين. لما تخلص دوس عليه مرة ثانية.";
+const HINT_MIC = "اضغط على المايك مطولاً واحچي، ولما تخلص شيل إصبعك. مثلاً: عسل 25 ألف وخبز ألفين.";
 const HINT_KB = "هذا المتصفح ما يدعم المايك. دوس على 🎤 بكيبورد الموبايل واحچي، أو افتح التطبيق بـ Chrome.";
+let startVoice = null;
 (function(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = $("micBtn");
@@ -1430,15 +1457,21 @@ const HINT_KB = "هذا المتصفح ما يدعم المايك. دوس على
   mic.hidden = false;
   $("voiceHint").textContent = HINT_MIC;
   let rec = null, base = "", finalText = "", heard = false;
+  let holding = false, tapMode = false, downAt = 0;
   const msg = t=>{ $("voiceMsg").style.color = ""; $("voiceMsg").textContent = t; };
-  mic.onclick = ()=>{
-    if(rec){ try{ rec.stop(); }catch(_){} return; }
+  const listeningHint = ()=> $("voiceHint").textContent = holding ? "دا أسمعك… لما تخلص شيل إصبعك." : "دا أسمعك… لما تخلص دوس على المايك مرة ثانية.";
+  function startRec(){
+    if(rec) return;
     base = $("voiceText").value.trim(); finalText = ""; heard = false;
     voiceItems = []; renderVoicePreview(); msg("");
     try{
       rec = new SR();
       rec.lang = "ar-IQ"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      rec.onstart = ()=>{ voiceAuto = false; mic.classList.add("on"); mic.setAttribute("aria-label","وقّف"); $("voiceHint").textContent = "دا أسمعك… لما تخلص دوس على المايك مرة ثانية."; };
+      rec.onstart = ()=>{
+        voiceAuto = false; mic.classList.add("on"); mic.setAttribute("aria-label","وقّف");
+        listeningHint();
+        try{ if(navigator.vibrate) navigator.vibrate(30); }catch(_){}
+      };
       rec.onresult = ev=>{
         let interim = "";
         for(let i=ev.resultIndex;i<ev.results.length;i++){
@@ -1449,22 +1482,48 @@ const HINT_KB = "هذا المتصفح ما يدعم المايك. دوس على
         $("voiceText").value = [base, finalText.trim(), interim.trim()].filter(Boolean).join(" ");
       };
       rec.onerror = ev=>{
-        if((ev.error==="not-allowed"||ev.error==="service-not-allowed") && voiceAuto){ voiceAuto = false; msg("دوس على المايك الذهبي واحچي."); }
+        if((ev.error==="not-allowed"||ev.error==="service-not-allowed") && voiceAuto){ voiceAuto = false; msg("اضغط على المايك الذهبي مطولاً واحچي."); }
         else if(ev.error==="not-allowed"||ev.error==="service-not-allowed") msg("اسمح للتطبيق باستخدام المايك: دوس على القفل 🔒 جنب الرابط ← الأذونات ← الميكروفون.");
-        else if(ev.error==="no-speech") msg("ما سمعت شي، جرب مرة ثانية واحچي قريب من الموبايل.");
+        else if(ev.error==="no-speech") msg("ما سمعت شي. اضغط مطولاً، وانتظر المايك يصير أحمر، وبعدين احچي.");
         else if(ev.error==="network") msg("التعرف على الصوت يحتاج نت. شغّل النت وجرب.");
         else if(ev.error==="audio-capture") msg("ما لگيت مايك شغّال بالموبايل.");
         else if(ev.error!=="aborted") msg("صار خلل بالمايك، جرب مرة ثانية.");
       };
       rec.onend = ()=>{
-        mic.classList.remove("on"); mic.setAttribute("aria-label","احچي"); rec = null;
+        mic.classList.remove("on","hold"); mic.setAttribute("aria-label","احچي"); rec = null; tapMode = false; holding = false;
         $("voiceHint").textContent = HINT_MIC;
         const v = $("voiceText").value.trim();
         if(heard && v && v!==base) $("voiceGo").click();
       };
       rec.start();
-    }catch(_){ rec = null; mic.classList.remove("on"); msg("ما گدرت أشغّل المايك، جرب مرة ثانية."); }
+    }catch(_){ rec = null; mic.classList.remove("on","hold"); msg("ما گدرت أشغّل المايك، جرب مرة ثانية."); }
+  }
+  function stopRec(){ if(rec){ try{ rec.stop(); }catch(_){} } }
+  startVoice = startRec;
+
+  // hold to talk: press and keep the finger down, lift it to stop. A quick tap still works as start / stop.
+  mic.addEventListener("pointerdown", e=>{
+    e.preventDefault();
+    if(rec){ if(tapMode){ tapMode = false; stopRec(); } return; }
+    holding = true; downAt = Date.now();
+    try{ mic.setPointerCapture(e.pointerId); }catch(_){}
+    mic.classList.add("hold");
+    startRec();
+  });
+  const release = ()=>{
+    if(!holding) return;
+    holding = false; mic.classList.remove("hold");
+    if(Date.now()-downAt < 400){ tapMode = true; if(rec) listeningHint(); }
+    else stopRec();
   };
+  mic.addEventListener("pointerup", release);
+  mic.addEventListener("pointercancel", release);
+  mic.addEventListener("contextmenu", e=>e.preventDefault());
+  mic.addEventListener("keydown", e=>{
+    if(e.key!=="Enter" && e.key!==" ") return;
+    e.preventDefault();
+    if(rec) stopRec(); else { tapMode = true; startRec(); }
+  });
 })();
 
 /* ---------- install (real PWA install prompt) ---------- */
@@ -1647,62 +1706,194 @@ function monthStats(p){
 async function makeReport(){
   const p = ym(viewMonth), st = monthStats(p);
   const [yy,mm] = p.split("-");
-  const nRows = 3 + (st.sav ? 1 : 0), nTop = Math.min(5, st.top.length);
-  const W = 1080, H = 540 + nRows*96 + 40 + 30 + (nTop ? nTop*84 + 110 + 30 : 0) + 110;
+  const inMonth = e=> e.date && e.date.startsWith(p);
+  const dmy = d=> d.split("-").reverse().join("/");
+  const incs = expenses.filter(e=>isInc(e) && inMonth(e)).sort((a,b)=>a.date.localeCompare(b.date));
+  const fixedL = fixedExpFor(p);
+  const dailyL = expenses.filter(e=>isExp(e) && inMonth(e));
+  const savL = expenses.filter(e=>isSav(e) && inMonth(e)).sort((a,b)=>a.date.localeCompare(b.date));
+  const savFixed = fixedSavFor(p);
+  const g = {};
+  dailyL.forEach(e=>{ const n = catOf(e).name; (g[n] ||= {sum:0, n:0, last:e.date}); g[n].sum += e.amount; g[n].n++; if(e.date>g[n].last) g[n].last = e.date; });
+  const items = Object.entries(g).sort((a,b)=>b[1].sum-a[1].sum);
+  const MAXI = 45, shown = items.slice(0,MAXI), restN = items.length-shown.length, restSum = items.slice(MAXI).reduce((a,[,v])=>a+v.sum,0);
+  const byDay = {}; dailyL.forEach(e=>{ byDay[e.date] = (byDay[e.date]||0)+e.amount; });
+  const topDay = Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  const now = new Date(), isCur = ym(now)===p, dim = new Date(+yy, +mm, 0).getDate();
+  const dayN = isCur ? Math.max(1, now.getDate()) : dim;
+  const spent = st.total + Math.max(0, st.sav);
+  const pct = st.inc>0 ? Math.round(spent/st.inc*100) : 0;
+  // spending split for the donut: top 5 + the rest (fixed and daily together)
+  const split = st.top.slice(0,5);
+  const splitRest = st.top.slice(5).reduce((a,[,v])=>a+v,0);
+  if(splitRest>0) split.push(["أخرى", splitRest]);
+  const pctTxt = (v,s)=>{ if(!s) return ""; const q = v/s*100; return q>0 && q<1 ? "<1%" : Math.round(q)+"%"; };
+  const bnd = n=> n===1 ? "بند واحد" : n===2 ? "بندين" : n+(n<=10 ? " بنود" : " بند");
+  const PAL = ["#0F2D4A","#E2B864","#2F7D6D","#C2410C","#6D5BD0","#94A3B8"];
+
+  // ---- tables ----
+  const tables = [];
+  if(incs.length) tables.push({title:"الدخل", total:st.inc, cols:["المصدر","التاريخ","المبلغ"], rows: incs.map(e=>[e.note||"دخل", dmy(e.date), e.amount]), tone:"#15803D"});
+  if(fixedL.length) tables.push({title:"المصاريف الثابتة", total:st.fixedSum, cols:["البند","","المبلغ"], rows: fixedL.map(f=>[f.name, "شهري", f.amount]), tone:"#B42318"});
+  if(items.length){
+    const rows = shown.map(([n,v])=>[n, v.n===2 ? "مرتين" : v.n>2 ? v.n+(v.n<=10?" مرات":" مرة") : dmy(v.last), v.sum, pctTxt(v.sum, st.daily)]);
+    if(restN) rows.push(["وغيرها ("+restN+")", "", restSum, pctTxt(restSum, st.daily)]);
+    tables.push({title:"المصاريف اليومية", total:st.daily, cols:["المادة","المرات / التاريخ","المبلغ","النسبة"], rows, tone:"#B42318"});
+  }
+  if(savL.length || savFixed.length){
+    const rows = savFixed.map(f=>[f.name, "ادخار ثابت", f.amount]).concat(savL.map(e=>[(e.note || (e.dir==="out"?"سحب من الادخار":"إضافة للادخار")), dmy(e.date), (e.dir==="out"?-1:1)*e.amount]));
+    tables.push({title:"الادخار", total:st.sav, cols:["البيان","التاريخ","المبلغ"], rows, tone:"#B7791F"});
+  }
+  const facts = [];
+  if(dailyL.length){
+    facts.push(["معدل الصرف اليومي", fmt(st.daily/dayN), "د.ع باليوم"]);
+    facts.push(["أعلى يوم صرف", topDay ? fmt(topDay[1]) : "0", topDay ? "بيوم \u2066"+dmy(topDay[0])+"\u2069" : ""]);
+    facts.push(["عدد المصاريف", String(dailyL.length), dailyL.length>=3 && dailyL.length<=10 ? "عمليات شراء" : "عملية شراء"]);
+    facts.push(["أيام الصرف", String(Object.keys(byDay).length), "من "+dayN+" يوم"]);
+  }
+
+  // ---- measure ----
+  const W = 1080, M = 40, GAP = 28;
+  const HEAD_H = 430, KPI_H = 330, BAND = 92, COLH = 58, ROWH = 74, TFOOT = 20;
+  const DON_H = split.length ? Math.max(380, 150 + split.length*62) : 0;
+  const tH = t=> BAND + COLH + t.rows.length*ROWH + TFOOT;
+  let H = M + HEAD_H + GAP + KPI_H + GAP + (DON_H ? DON_H + GAP : 0);
+  tables.forEach(t=>{ H += tH(t) + GAP; });
+  if(facts.length) H += 110 + 2*150 + 20 + GAP;
+  H += 80;
+
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
-  try{ await Promise.all([document.fonts.load('700 60px "Readex Pro"'), document.fonts.load('400 36px "Readex Pro"')]); }catch(_){}
+  try{ await Promise.all([document.fonts.load('700 60px "Readex Pro"'), document.fonts.load('500 36px "Readex Pro"'), document.fonts.load('400 30px "Readex Pro"')]); }catch(_){}
   const F = (w,s)=> w+" "+s+'px "Readex Pro","Noto Kufi Arabic",Tahoma,sans-serif';
-  x.fillStyle = "#F3F5F9"; x.fillRect(0,0,W,H);
-  const g = x.createLinearGradient(0,0,W,420); g.addColorStop(0,"#1C4A6E"); g.addColorStop(1,"#0F2D4A");
-  x.fillStyle = g; x.beginPath(); x.roundRect(40,40,W-80,440,40); x.fill();
-  x.save(); x.beginPath(); x.roundRect(40,40,W-80,440,40); x.clip();
-  x.strokeStyle = "rgba(255,255,255,.05)"; x.lineWidth = 3;
-  for(let i=-500;i<W+500;i+=28){ x.beginPath(); x.moveTo(i,40); x.lineTo(i-440,480); x.stroke(); }
+  const T = (t, xx, yy2, font, color, align, dir)=>{ x.direction = dir||"rtl"; x.textAlign = align||"right"; x.font = font; x.fillStyle = color; x.fillText(t, xx, yy2); };
+  const fit = (t, font, maxW)=>{ x.font = font; if(x.measureText(t).width<=maxW) return t; while(t.length>1 && x.measureText(t+"…").width>maxW) t = t.slice(0,-1); return t+"…"; };
+  const rr = (xx,yy2,w,h,r,col)=>{ x.fillStyle = col; x.beginPath(); x.roundRect(xx,yy2,w,h,r); x.fill(); };
+  const card = (yy2,h)=>{ rr(M+2,yy2+5,W-2*M,h,30,"rgba(15,34,56,.07)"); rr(M,yy2,W-2*M,h,30,"#FFFFFF"); };
+  const secTitle = (t, yy2, col)=>{ rr(W-M-58,yy2+34,8,38,4,col||"#E2B864"); T(t, W-M-70, yy2+66, F(700,38), "#0F2238"); };
+  const IN = M+40, OUT = W-M-40;   // inner left / right edges
+
+  x.fillStyle = "#EEF2F7"; x.fillRect(0,0,W,H);
+
+  // ===== header =====
+  let y = M;
+  const hg = x.createLinearGradient(0,y,W,y+HEAD_H); hg.addColorStop(0,"#1C4A6E"); hg.addColorStop(1,"#0B2540");
+  rr(M,y,W-2*M,HEAD_H,36,hg);
+  x.save(); x.beginPath(); x.roundRect(M,y,W-2*M,HEAD_H,36); x.clip();
+  x.strokeStyle = "rgba(255,255,255,.045)"; x.lineWidth = 3;
+  for(let i=-600;i<W+600;i+=28){ x.beginPath(); x.moveTo(i,y); x.lineTo(i-HEAD_H,y+HEAD_H); x.stroke(); }
+  const third = (W-2*M)/3;
+  x.fillStyle = "#0B1A2B"; x.fillRect(M,y,third,8); x.fillStyle = "#FFFFFF"; x.fillRect(M+third,y,third,8); x.fillStyle = "#E2B864"; x.fillRect(M+2*third,y,third,8);
   x.restore();
-  x.fillStyle = "#E2B864"; x.beginPath(); x.roundRect(W-200,90,110,110,26); x.fill();
-  x.fillStyle = "#3A2A08"; x.beginPath(); x.roundRect(W-176,122,62,48,10); x.fill();
-  x.fillStyle = "#E2B864"; x.beginPath(); x.arc(W-128,146,7,0,7); x.fill();
-  x.direction = "rtl"; x.textAlign = "right";
-  x.fillStyle = "#E2B864"; x.font = F(400,34); x.fillText("تقرير الشهر", W-230, 128);
-  x.fillStyle = "#FFFFFF"; x.font = F(700,56); x.fillText("مصاريفي", W-230, 192);
-  x.direction = "ltr"; x.textAlign = "left"; x.fillStyle = "rgba(255,255,255,.85)"; x.font = F(600,44); x.fillText(mm+"/"+yy, 90, 160);
-  x.fillStyle = "rgba(0,0,0,.25)"; x.beginPath(); x.roundRect(90,270,W-180,160,28); x.fill();
-  x.fillStyle = "#E2B864"; x.fillRect(W-96,270,6,160);
-  x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.75)"; x.font = F(400,36); x.fillText("المتبقي من الشهر", W-130, 365);
-  x.direction = "ltr"; x.textAlign = "left"; x.fillStyle = st.balance<0 ? "#FCA5A5" : "#FFFFFF"; x.font = F(700,76);
+  rr(OUT-100,y+50,100,100,24,"#E2B864");
+  rr(OUT-78,y+80,56,42,9,"#3A2A08"); x.fillStyle = "#E2B864"; x.beginPath(); x.arc(OUT-36,y+101,6,0,7); x.fill();
+  T("كشف حساب شهري", OUT-125, y+88, F(400,32), "#E2B864");
+  T("مصاريفي", OUT-125, y+142, F(700,54), "#FFFFFF");
+  rr(IN,y+62,200,70,35,"rgba(255,255,255,.1)");
+  T(mm+" / "+yy, IN+100, y+109, F(600,36), "#FFFFFF", "center", "ltr");
+  rr(IN,y+190,OUT-IN,196,26,"rgba(0,0,0,.24)");
+  x.fillStyle = "#E2B864"; x.fillRect(OUT-6,y+190,6,196);
+  T("المتبقي من الشهر", OUT-34, y+262, F(400,34), "rgba(255,255,255,.78)");
   const bigTxt = (st.balance<0?"-":"")+fmt(Math.abs(st.balance));
-  x.fillText(bigTxt, 130, 378);
-  const bw = x.measureText(bigTxt).width;
-  x.font = F(400,32); x.fillStyle = "rgba(255,255,255,.7)"; x.direction = "rtl"; x.textAlign = "left"; x.fillText("د.ع", 130 + bw + 18, 378);
-  const rows = [["الدخل", st.inc, "#15803D", "+"],["المصاريف الثابتة", st.fixedSum, "#DC2626", "-"],["المصاريف اليومية", st.daily, "#DC2626", "-"]];
-  if(st.sav) rows.push([st.sav>0?"الادخار":"مسحوب من الادخار", Math.abs(st.sav), st.sav>0?"#B7791F":"#15803D", st.sav>0?"-":"+"]);
-  let y = 540;
-  x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(40,y,W-80,rows.length*96+40,32); x.fill();
-  y += 80;
-  rows.forEach(([l,v,col,sg],i)=>{
-    x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#0F2238"; x.font = F(400,38); x.fillText(l, W-90, y);
-    x.direction = "ltr"; x.textAlign = "left"; x.fillStyle = col; x.font = F(700,40); x.fillText(sg+fmt(v), 90, y);
-    if(i<rows.length-1){ x.fillStyle = "#E3E8F0"; x.fillRect(90,y+34,W-180,2); }
-    y += 96;
+  T(bigTxt, IN+34, y+300, F(700,82), st.balance<0 ? "#FCA5A5" : "#FFFFFF", "left", "ltr");
+  x.font = F(700,82); const bw = x.measureText(bigTxt).width;
+  T("د.ع", IN+34+bw+16, y+300, F(400,32), "rgba(255,255,255,.7)", "left", "rtl");
+  if(st.inc>0) T("صرفت "+pct+"% من الدخل", OUT-34, y+330, F(500,30), pct>100 ? "#FCA5A5" : "#E2B864");
+  y += HEAD_H + GAP;
+
+  // ===== KPI tiles =====
+  card(y,KPI_H);
+  secTitle("نظرة عامة", y);
+  rr(IN,y+100,OUT-IN,14,7,"#EEF1F6");
+  if(st.inc>0){ const w = (OUT-IN)*Math.min(1,spent/st.inc); rr(OUT-w,y+100,w,14,7, pct>100 ? "#DC2626" : "#22A05A"); }
+  T(st.inc>0 ? pct+"% من الدخل" : "", IN, y+66, F(600,28), pct>100 ? "#DC2626" : "#15803D", "left", "rtl");
+  const kpis = [["الدخل", st.inc, "#15803D"],["المصاريف", st.total, "#B42318"],["الادخار", Math.max(0,st.sav), "#B7791F"],["المتبقي", st.balance, st.balance<0?"#B42318":"#0F2D4A"]];
+  const kw = (OUT-IN-3*16)/4;
+  kpis.forEach(([lab,val,col],i)=>{
+    const kx = OUT-(i+1)*kw-i*16;
+    rr(kx,y+140,kw,160,20,"#F5F7FB");
+    rr(kx+24,y+140,kw-48,6,3,col);
+    T(lab, kx+kw/2, y+200, F(500,28), "#5B6B80", "center");
+    T((val<0?"-":"")+fmt(Math.abs(val)), kx+kw/2, y+258, F(700,34), col, "center", "ltr");
   });
-  y += 30;
-  const top = st.top.slice(0,5);
-  if(top.length){
-    x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(40,y,W-80,top.length*84+110,32); x.fill();
-    x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#0F2238"; x.font = F(700,40); x.fillText("أكثر شي صرفت عليه", W-90, y+70);
-    y += 140;
-    const max = top[0][1] || 1;
-    top.forEach(([n,v])=>{
-      x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#0F2238"; x.font = F(400,34); x.fillText(n, W-90, y);
-      x.direction = "ltr"; x.textAlign = "left"; x.fillStyle = "#B7791F"; x.font = F(700,34); x.fillText(fmt(v), 90, y);
-      x.fillStyle = "#EEF1F6"; x.beginPath(); x.roundRect(90,y+16,W-180,12,6); x.fill();
-      x.fillStyle = "#E2B864"; x.beginPath(); x.roundRect(W-90-(W-180)*(v/max),y+16,(W-180)*(v/max),12,6); x.fill();
-      y += 84;
+  y += KPI_H + GAP;
+
+  // ===== donut: where the money went =====
+  if(DON_H){
+    card(y,DON_H);
+    secTitle("وين راحت فلوسك", y);
+    const sum = split.reduce((a,[,v])=>a+v,0) || 1;
+    const cx = IN+160, cy = y+100+ (DON_H-100)/2, r1 = 140, r0 = 86;
+    let a0 = -Math.PI/2;
+    split.forEach(([,v],i)=>{ const a1 = a0 + v/sum*Math.PI*2; x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,r1,a0,a1); x.closePath(); x.fillStyle = PAL[i%PAL.length]; x.fill(); a0 = a1; });
+    x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(cx,cy,r0,0,7); x.fill();
+    T(fmt(st.total), cx, cy+4, F(700,30), "#0F2238", "center", "ltr");
+    T("د.ع", cx, cy+40, F(400,24), "#66758A", "center");
+    let ly = y+130;
+    const lxR = OUT, lxL = IN+360;
+    split.forEach(([n,v],i)=>{
+      rr(lxR-22,ly-22,22,22,6,PAL[i%PAL.length]);
+      T(fit(n, F(500,32), lxR-40-(lxL+260)), lxR-38, ly, F(500,32), "#0F2238");
+      T(pctTxt(v,sum), lxL+240, ly, F(700,30), "#0F2238", "right", "ltr");
+      T(fmt(v), lxL, ly, F(400,28), "#66758A", "left", "ltr");
+      ly += 62;
     });
+    y += DON_H + GAP;
   }
-  x.direction = "rtl"; x.textAlign = "center"; x.fillStyle = "#66758A"; x.font = F(400,28);
-  x.fillText("مصاريفي · "+new Date().toLocaleDateString("en-GB"), W/2, H-45);
+
+  // ===== tables =====
+  tables.forEach(t=>{
+    const h = tH(t); card(y,h);
+    // band
+    x.save(); x.beginPath(); x.roundRect(M,y,W-2*M,BAND,[30,30,0,0]); x.clip();
+    x.fillStyle = "#0F2D4A"; x.fillRect(M,y,W-2*M,BAND);
+    x.fillStyle = t.tone; x.fillRect(W-M-10,y,10,BAND);
+    x.restore();
+    T(t.title, OUT, y+58, F(700,36), "#FFFFFF");
+    x.font = F(700,36); T(bnd(t.rows.length), OUT - x.measureText(t.title).width - 30, y+56, F(400,26), "rgba(255,255,255,.6)");
+    const totTxt = (t.total<0?"-":"")+fmt(Math.abs(t.total));
+    T(totTxt, IN, y+58, F(700,36), "#E2B864", "left", "ltr");
+    // columns: name (right), mid, pct (optional), amount (left)
+    const hasPct = t.cols.length===4;
+    const xMid = hasPct ? IN+470 : IN+330, xPct = IN+250;
+    let ry = y + BAND;
+    rr(M,ry,W-2*M,COLH,0,"#F1F4F9");
+    T(t.cols[0], OUT, ry+38, F(600,26), "#5B6B80");
+    if(t.cols[1]) T(t.cols[1], xMid, ry+38, F(600,26), "#5B6B80", "center");
+    if(hasPct) T(t.cols[3], xPct, ry+38, F(600,26), "#5B6B80", "center");
+    T(t.cols[2], IN, ry+38, F(600,26), "#5B6B80", "left");
+    ry += COLH;
+    t.rows.forEach((row,i)=>{
+      if(i%2===1) rr(M,ry,W-2*M,ROWH,0,"#F8FAFC");
+      const nameMax = OUT - (xMid+120) - 10;
+      T(fit(String(row[0]), F(500,32), nameMax), OUT, ry+48, F(500,32), "#0F2238");
+      if(row[1]) T(String(row[1]), xMid, ry+47, F(400,26), "#6B7A90", "center", /\d\/\d/.test(row[1]) ? "ltr" : "rtl");
+      if(hasPct && row[3]) T(row[3], xPct, ry+47, F(600,26), "#6B7A90", "center", "ltr");
+      const v = row[2];
+      T((v<0?"-":"")+fmt(Math.abs(v)), IN, ry+48, F(700,32), v<0 ? "#B42318" : "#0F2238", "left", "ltr");
+      ry += ROWH;
+    });
+    y += h + GAP;
+  });
+
+  // ===== facts =====
+  if(facts.length){
+    const h = 110 + 2*150 + 20; card(y,h);
+    secTitle("أرقام الشهر", y);
+    const fw = (OUT-IN-20)/2;
+    facts.forEach(([lab,val,sub],i)=>{
+      const col = i%2, row = Math.floor(i/2);
+      const fx = OUT - (col+1)*fw - col*20, fy = y+100 + row*150;
+      rr(fx,fy,fw,132,20,"#F5F7FB");
+      T(lab, fx+fw-24, fy+44, F(500,28), "#5B6B80");
+      T(val, fx+fw-24, fy+98, F(700,40), "#0F2238", "right", "ltr");
+      x.font = F(700,40); const vw = x.measureText(val).width;
+      T(sub, fx+fw-24-vw-14, fy+96, F(400,24), "#8392A6");
+    });
+    y += h + GAP;
+  }
+  T("مصاريفي  ·  صادر بتاريخ \u2066"+new Date().toLocaleDateString("en-GB")+"\u2069", W/2, H-34, F(400,26), "#7A889B", "center");
+
   const blob = await new Promise(r=>c.toBlob(r,"image/png"));
   if(!blob){ toast("ما گدرت أسوي الصورة"); return; }
   const file = new File([blob], "masareef-"+p+".png", {type:"image/png"});
@@ -1759,7 +1950,7 @@ let voiceAuto = false;
     setTimeout(()=>{
       document.querySelector(".voice").scrollIntoView({behavior:"smooth", block:"start"});
       const mic = $("micBtn");
-      if(!mic.hidden){ voiceAuto = true; mic.click(); }
+      if(!mic.hidden && startVoice){ voiceAuto = true; startVoice(); }
       else $("voiceText").focus();
     }, 350);
   });
