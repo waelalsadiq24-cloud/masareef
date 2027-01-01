@@ -435,9 +435,9 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
       </button>
     </div>
-    <textarea id="voiceText" rows="2" placeholder="احچي من مايك الكيبورد أو اكتب، مثلاً: عسل خمسين ألف ولحم مية ألف"></textarea>
+    <textarea id="voiceText" rows="2" placeholder="هنا يطلع كلامك… وتگدر تكتب هم، مثلاً: عسل 25 ألف"></textarea>
     <p class="sub hint" id="voiceHint"></p>
-    <button class="save" id="voiceGo" type="button">افهم الكلام</button>
+    <button class="save" id="voiceGo" type="button" hidden>أضف للقائمة</button>
     <p class="msg" id="voiceMsg" role="status"></p>
     <div id="voicePreview"></div>
   </section>
@@ -1437,23 +1437,28 @@ $("voiceGo").onclick = async ()=>{
   const text = $("voiceText").value.trim();
   const msg = $("voiceMsg"); msg.style.color = "";
   if(!text){ msg.textContent = "احچي أو اكتب شي أول."; $("voiceText").focus(); return; }
-  const btn = $("voiceGo"); btn.disabled = true; btn.textContent = "دا أفهم الكلام…"; msg.textContent = "";
+  const btn = $("voiceGo"); btn.disabled = true; btn.textContent = "دا أفهم…"; msg.textContent = "";
   try{
     const r = await parseVoice(text);
-    const found = cleanItems(r.items);
+    // Iraqi speech often drops "ألف": "مولدة ميتين" means 200,000. Under 250 with no "دينار" said = thousands.
+    const saidDinar = /دينار|دنانير|د\.ع/.test(text);
+    const found = cleanItems(r.items).map(it=> (!saidDinar && it.amount>0 && it.amount<250) ? {...it, amount: it.amount*1000} : it);
     if(!found.length){ msg.textContent = "ما لگيت مبلغ بالكلام. جرب مثلاً: عسل خمسين ألف."; }
     else {
       // add to the list and empty the box, ready for the next recording
       voiceItems = voiceItems.concat(found);
-      $("voiceText").value = "";
+      $("voiceText").value = ""; $("voiceGo").hidden = true;
       if(voiceItems.length>found.length){ msg.style.color = "var(--gold)"; msg.textContent = "انضافت للقائمة. سجّل بعد أو دوس «احفظ الكل»."; setTimeout(()=>{ if(msg.textContent.startsWith("انضافت")){ msg.textContent = ""; msg.style.color = ""; } }, 3500); }
     }
     renderVoicePreview();
-  }finally{ btn.disabled = false; btn.textContent = "افهم الكلام"; }
+  }finally{ btn.disabled = false; btn.textContent = "أضف للقائمة"; }
 };
 
+$("voiceText").addEventListener("input", ()=>{ $("voiceGo").hidden = !$("voiceText").value.trim(); });
+$("voiceText").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); if($("voiceText").value.trim()) $("voiceGo").click(); } });
+
 /* ---------- microphone: the browser's own speech recognition (Chrome / Edge / Samsung Internet / Safari) ---------- */
-const HINT_MIC = "اضغط على المايك مطولاً واحچي، ولما تخلص شيل إصبعك. مثلاً: عسل 25 ألف وخبز ألفين.";
+const HINT_MIC = "اضغط على المايك مطولاً واحچي، ولما تشيل إصبعك تنضاف المواد للقائمة لحالها. مثلاً: عسل 25 ألف وخبز ألفين.";
 const HINT_KB = "هذا المتصفح ما يدعم المايك. دوس على 🎤 بكيبورد الموبايل واحچي، أو افتح التطبيق بـ Chrome.";
 let startVoice = null;
 (function(){
@@ -1468,7 +1473,7 @@ let startVoice = null;
   const listeningHint = ()=> $("voiceHint").textContent = holding ? "دا أسمعك… لما تخلص شيل إصبعك." : "دا أسمعك… لما تخلص دوس على المايك مرة ثانية.";
   function startRec(){
     if(rec) return;
-    base = $("voiceText").value.trim(); finalText = ""; heard = false;
+    base = $("voiceText").value.trim(); finalText = ""; heard = false; $("voiceGo").hidden = true;
     msg("");
     try{
       rec = new SR();
