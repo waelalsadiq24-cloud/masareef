@@ -384,6 +384,39 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
 .vp-hint{color:rgba(255,255,255,.65)!important;font-size:.8rem;margin:0 0 4px}
 .morebtn{display:block;width:100%;margin:0 0 16px;min-height:50px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--primary);font:inherit;font-weight:600;font-size:1rem}
 .morebtn[aria-expanded="true"]{margin-bottom:12px}
+.vrow{display:flex;align-items:flex-start;gap:10px;margin-top:6px}
+.vrow .hint{flex:1;margin:0}
+.vdate{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.vdate.set{background:var(--gold);color:var(--goldink);border-color:var(--gold);font-weight:600}
+.vdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+dialog .editdate{margin:0 0 12px;direction:rtl;justify-content:flex-start}
+dialog .editdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+#themeSeg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.eye-off{display:none}
+.hideamt #eyeBtn .eye-open{display:none}
+.hideamt #eyeBtn .eye-off{display:inline}
+.hideamt .total,.hideamt .tile b,.hideamt .lrow span:last-child,.hideamt .item .amt,.hideamt .hc-row b,.hideamt .day-head span,.hideamt .fixed-head span,.hideamt .bar em,.hideamt .ti .am b,.hideamt .stat div,.hideamt .sres-head b,.hideamt #todayLine,.hideamt .insight li,.hideamt .budget-row span{filter:blur(9px);user-select:none}
+.appbar .menubtn+.menubtn{margin-inline-start:6px}
+.welcome ol{margin:6px 0 14px;padding-inline-start:20px;line-height:1.9;font-size:.93rem}
+.welcome .dlg-btns .save{margin:0}
+.welcome .dlg-btns .save:not(.ghost2){background:var(--primary)!important;color:var(--primary-ink)!important;border:0!important}
+.ghost2{background:transparent!important;color:var(--primary)!important;border:1.5px solid var(--line)!important}
+.hc-titles b,.hc-titles small{white-space:nowrap}
+@media (max-width:400px){
+  .hero{padding:20px 14px 16px}
+  .badge{width:44px;height:44px;border-radius:12px}
+  .badge svg{width:22px;height:22px}
+  .hc-top{gap:10px}
+  .hc-titles small{font-size:.74rem}
+  .hc-titles b{font-size:1rem}
+  .hero .nav-btn{width:28px;height:28px}
+  .hero .monthnav h1{font-size:.84rem;padding:0 2px}
+  .hc-field{padding:10px 12px}
+}
+.tosav{display:flex;align-items:center;gap:12px;border-inline-start:4px solid var(--gold,#E2B864)}
+.tosav-t{flex:1;display:flex;flex-direction:column;gap:4px}
+.tosav-t small{color:var(--muted);font-size:.8rem;line-height:1.6}
+.tosav .save{margin:0;width:auto;padding:10px 14px;white-space:nowrap;background:var(--primary)!important;color:var(--primary-ink)!important;border:0!important}
 </style>
 </head>
 <body>
@@ -395,6 +428,9 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
     <button type="button" class="installbtn" id="installBtn">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
       تثبيت
+    </button>
+    <button type="button" class="menubtn" id="eyeBtn" aria-label="إخفاء المبالغ" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="eye-open" fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle class="eye-open" cx="12" cy="12" r="3" fill="currentColor"/><path class="eye-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1"/></svg>
     </button>
     <button type="button" class="menubtn" id="menuBtn" aria-label="بياناتي والنسخ الاحتياطي">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.1 7.1 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.8a.5.5 0 0 0 .49-.42l.36-2.54a7.1 7.1 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
@@ -436,7 +472,10 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
       </button>
     </div>
     <textarea id="voiceText" rows="2" placeholder="هنا يطلع كلامك… وتگدر تكتب هم، مثلاً: عسل 25 ألف"></textarea>
-    <p class="sub hint" id="voiceHint"></p>
+    <div class="vrow">
+      <p class="sub hint" id="voiceHint"></p>
+      <label class="vdate" title="تاريخ اللي تسجله"><span id="vDateText">اليوم</span><input type="date" id="vDate" aria-label="تاريخ التسجيل"></label>
+    </div>
     <button class="save" id="voiceGo" type="button" hidden>أضف للقائمة</button>
     <p class="msg" id="voiceMsg" role="status"></p>
     <div id="voicePreview"></div>
@@ -482,7 +521,7 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
   </div>
 
   <div id="pageInc" hidden>
-    <section class="add" aria-label="إضافة دخل">
+    <section class="add" aria-label="إضافة دخل" hidden>
       <input class="amount-in" id="incAmount" inputmode="numeric" placeholder="المبلغ اللي دخل لك" autocomplete="off">
       <div class="row2" style="margin-top:12px">
         <input id="incNote" placeholder="مصدر المبلغ (راتب، عمل…)" maxlength="80">
@@ -490,6 +529,16 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
       </div>
       <button class="save" id="incSave">احفظ الدخل</button>
       <p class="msg" id="incMsg" role="status"></p>
+    </section>
+    <section class="fixed" aria-labelledby="fixIncH">
+      <div class="fixed-head"><h2 id="fixIncH">الدخل الثابت كل شهر</h2><span id="fixIncTotal"></span></div>
+      <div id="fixIncList"></div>
+      <button class="linkbtn addfixed" id="toggleFixInc" type="button">أضف دخل ثابت</button>
+      <div class="fixed-form" id="fixIncForm">
+        <input class="full" id="fiName" placeholder="الاسم، مثلاً: راتب مستشفى اليرموك" maxlength="40">
+        <input class="full" id="fiAmount" inputmode="numeric" placeholder="المبلغ">
+        <button class="save full" id="fiSave" type="button">احفظ الدخل الثابت</button>
+      </div>
     </section>
     <section id="incView"></section>
   </div>
@@ -546,6 +595,17 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
     <div class="dlg-btns"><button type="button" class="primary" id="importPaste">استورد النص</button></div>
     <p class="msg" id="importMsg" role="status"></p>
   </div>
+  <div class="menusec">
+    <b>تصدير لـ Excel</b>
+    <p class="sub">كل الحركات بجدول يفتح بـ Excel أو Google Sheets.</p>
+    <div class="dlg-btns"><button type="button" class="primary" id="csvBtn">تصدير Excel</button></div>
+  </div>
+  <div class="menusec">
+    <b>المظهر</b>
+    <div class="tabs kind" role="group" aria-label="المظهر" id="themeSeg" style="margin:8px 0 0">
+      <button type="button" data-t="auto">تلقائي</button><button type="button" data-t="light">فاتح</button><button type="button" data-t="dark">غامق</button>
+    </div>
+  </div>
   <div class="menusec" id="fixSec" hidden>
     <b>التصحيحات اللي تعلمتها</b>
     <p class="sub">كلمات يسمعها المايك غلط وأصححها لحالي. دوس × حتى أنساها.</p>
@@ -566,6 +626,7 @@ body{font-family:"Readex Pro","Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-se
   <strong id="editTitle">تعديل</strong>
   <input id="editName" placeholder="الاسم" maxlength="40" aria-label="الاسم">
   <input id="editAmount" inputmode="numeric" placeholder="المبلغ" aria-label="المبلغ">
+  <label class="datebox editdate" id="editDateRow"><span id="editDateText"></span><input id="editDate" type="date" aria-label="التاريخ"></label>
   <label class="chk" id="editSaveRow"><input type="checkbox" id="editIsSave"> ينحسب ادخار شهري، مو مصروف</label>
   <div class="dlg-btns">
     <button class="primary" id="editSave">احفظ التعديل</button>
@@ -632,7 +693,7 @@ function catOf(e){
 /* ---------- storage ---------- */
 const LS_KEY = "masareef-v1";
 function lsLoad(){ try{ const r = JSON.parse(localStorage.getItem(LS_KEY)||"{}"); expenses = r.expenses||[]; settings = {budget:r.budget||0, cats:r.cats||null, fixed:r.fixed||[]}; }catch(e){} }
-function lsSave(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({expenses, ...settings})); }catch(e){} }
+function lsSave(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({expenses, ...settings})); }catch(e){ setTimeout(()=>{ if(typeof toast==="function") toast("⚠️ ما انحفظ: ذاكرة المتصفح ممتلئة. سوّ نسخة احتياطية من ⚙"); }, 0); } }
 const localStore = {
   add(e){ expenses.push(e); lsSave(); render(); },
   remove(id){
@@ -651,7 +712,8 @@ function moneyInput(el){ el.addEventListener("input",e=>{ const n=parseAmt(e.tar
 function showMsg(t){ $("msg").textContent=t; setTimeout(()=>{ if($("msg").textContent===t) $("msg").textContent=""; },3000); }
 function prevMonth(p){ const [y,m]=p.split("-").map(Number); return ym(new Date(y,m-2,1)); }
 const fixedFor = p => (settings.fixed||[]).filter(f=>f.from<=p && (!f.to || p<=f.to));
-const fixedExpFor = p => fixedFor(p).filter(f=>!f.save);
+const fixedExpFor = p => fixedFor(p).filter(f=>!f.save && !f.inc);
+const fixedIncFor = p => fixedFor(p).filter(f=>f.inc);
 const fixedSavFor = p => fixedFor(p).filter(f=>f.save);
 function fixedSavUpTo(p){
   let first = p; (settings.fixed||[]).forEach(f=>{ if(f.save && f.from && f.from<first) first = f.from; });
@@ -660,7 +722,7 @@ function fixedSavUpTo(p){
 }
 
 /* ---------- add form ---------- */
-moneyInput($("amount")); moneyInput($("fAmount")); moneyInput($("budgetIn")); moneyInput($("editAmount"));
+moneyInput($("amount")); moneyInput($("fiAmount")); moneyInput($("fAmount")); moneyInput($("budgetIn")); moneyInput($("editAmount"));
 [250,1000,5000,10000,25000].forEach(v=>{
   const b = document.createElement("button"); b.className="chip"; b.type="button";
   b.textContent = "+"+fmt(v);
@@ -827,7 +889,20 @@ $("fSave").onclick = ()=>{
   $("fName").value=""; $("fAmount").value=""; $("fDay").value="";
   $("toggleFixed").click();
 };
-function stopFixed(f){ askConfirm("حذف «"+f.name+"» من المصاريف الثابتة ابتداءً من هذا الشهر؟ الأشهر السابقة تبقى كما هي.", ()=>doStopFixed(f)); }
+function stopFixed(f){ askConfirm("حذف «"+f.name+"» من "+(f.inc?"الدخل الثابت":f.save?"الادخار الثابت":"المصاريف الثابتة")+" ابتداءً من هذا الشهر؟ الأشهر السابقة تبقى كما هي.", ()=>doStopFixed(f)); }
+$("toggleFixInc").onclick = ()=>{
+  const f = $("fixIncForm"); f.classList.toggle("open");
+  $("toggleFixInc").textContent = f.classList.contains("open") ? "إلغاء" : "أضف دخل ثابت";
+  if(f.classList.contains("open")) $("fiName").focus();
+};
+$("fiSave").onclick = ()=>{
+  const name = $("fiName").value.trim(), amount = parseAmt($("fiAmount").value);
+  if(!name){ $("fiName").focus(); return; }
+  if(!amount){ $("fiAmount").focus(); return; }
+  saveSettings({fixed:[...(settings.fixed||[]), {id:uid("f"), name, amount, inc:true, cat:"fixed-inc", day:0, from:ym(viewMonth), to:null}]});
+  $("fiName").value = ""; $("fiAmount").value = ""; $("toggleFixInc").click();
+  toast("انضاف الدخل الثابت، وينحسب كل شهر ✓");
+};
 function doStopFixed(f){
   const p = ym(viewMonth);
   const list = (settings.fixed||[]).map(x=>{
@@ -849,14 +924,20 @@ $("askNo").onclick = ()=>{ askCb = null; $("askDlg").close(); };
 let editing = null;
 function openEdit(kind, obj){
   editing = {kind, obj};
-  $("editTitle").textContent = kind==="fixed" ? "تعديل المصروف الثابت" : (isInc(obj) ? "تعديل الدخل" : isSav(obj) ? "تعديل الادخار" : "تعديل المصروف");
-  $("editName").placeholder = kind==="fixed" ? "الاسم" : "ملاحظة (اختياري)";
-  $("editName").value = kind==="fixed" ? obj.name : (obj.note||"");
+  const isFix = kind==="fixed";
+  $("editTitle").textContent = isFix ? (obj.inc ? "تعديل الدخل الثابت" : obj.save ? "تعديل الادخار الثابت" : "تعديل المصروف الثابت") : (isInc(obj) ? "تعديل الدخل" : isSav(obj) ? "تعديل الادخار" : "تعديل المصروف");
+  $("editName").placeholder = isFix ? "الاسم" : isInc(obj) ? "المصدر (راتب، عمل…)" : isSav(obj) ? "ملاحظة (اختياري)" : "اسم المادة";
+  $("editName").value = isFix ? obj.name : (isExp(obj) ? catOf(obj).name : (obj.note||""));
   $("editAmount").value = fmt(obj.amount);
-  $("editSaveRow").hidden = kind!=="fixed";
+  $("editSaveRow").hidden = !isFix || !!obj.inc;
   $("editIsSave").checked = !!obj.save;
+  $("editDateRow").hidden = isFix;
+  if(!isFix){ $("editDate").value = obj.date; showEditDate(); }
   $("editDlg").showModal();
 }
+function showEditDate(){ const v = $("editDate").value; $("editDateText").textContent = v ? "📅 "+v.split("-").reverse().join("/") : "اختر التاريخ"; }
+$("editDate").addEventListener("change", showEditDate);
+$("editDate").addEventListener("click", e=>{ try{ e.target.showPicker(); }catch(_){} });
 $("editCancel").onclick = ()=> $("editDlg").close();
 $("editSave").onclick = ()=>{
   if(!editing) return;
@@ -879,7 +960,17 @@ $("editSave").onclick = ()=>{
     }
     saveSettings({fixed:list});
   }else{
-    store.update({...obj, amount, note:name});
+    const date = $("editDate").value || obj.date;
+    if(isExp(obj)){
+      if(!name){ $("editName").focus(); return; }
+      let c = cats().find(x=>x.name===name);
+      if(!c && catOf(obj).name===name) c = catOf(obj);
+      if(!c){ c = {id:uid("c"), name:name.slice(0,20), ic:"🏷"}; saveSettings({cats:[...cats(), c]}); }
+      store.update({...obj, amount, date, cat:c.id, catName:c.name, catIc:c.ic});
+    } else {
+      store.update({...obj, amount, date, note:name});
+    }
+    if(date.slice(0,7)!==ym(viewMonth)){ const [y,m] = date.split("-").map(Number); viewMonth = new Date(y,m-1,1); render(); toast("انتقل لشهر \u2066"+date.slice(5,7)+"/"+date.slice(0,4)+"\u2069"); }
   }
   editing = null; $("editDlg").close();
 };
@@ -929,7 +1020,9 @@ function render(){
   const fixedSum = fixed.reduce((s,f)=>s+f.amount,0);
   const daily = mList.reduce((s,e)=>s+e.amount,0);
   const total = daily + fixedSum;
-  const monthInc = incList.reduce((s,e)=>s+e.amount,0);
+  const fixedInc = fixedIncFor(prefix);
+  const fixedIncSum = fixedInc.reduce((s,f)=>s+f.amount,0);
+  const monthInc = incList.reduce((s,e)=>s+e.amount,0) + fixedIncSum;
 
   // running balance up to the end of this month
   const hasIncome = expenses.some(isInc);
@@ -943,6 +1036,21 @@ function render(){
   const savAll = expenses.filter(e=>isSav(e) && e.date<=end).reduce((s,e)=>s+savNet(e),0) + fixedSavUpTo(prefix);
   const balance = monthInc - total - monthSav; // each month stands alone, no carry-over
   const carry = 0;
+  // move what is left of this month into savings
+  const mkToSav = ()=>{
+    if(balance <= 0) return null;
+    const c = document.createElement("div"); c.className = "homecard tosav";
+    c.innerHTML = '<div class="tosav-t"><b>باقي عندك '+fmt(balance)+' د.ع</b><small>تحب تخليه ادخار؟ ينضاف لحصّالتك ويصير متبقي الشهر صفر.</small></div>'+
+      '<button type="button" class="save">خلّيه ادخار</button>';
+    c.querySelector("button").onclick = ()=>{
+      const now = new Date(), [y,m] = prefix.split("-").map(Number);
+      const date = prefix===ym(now) ? ymd(now) : ymd(new Date(y,m,0));
+      const e = { id:uid("s"), type:"save", dir:"in", amount:balance, note:"متبقي شهر "+String(m).padStart(2,"0")+"/"+y, date, ts:Date.now() };
+      store.add(e);
+      offerUndo("انضاف "+fmt(e.amount)+" د.ع للادخار", ()=>{ expenses = expenses.filter(x=>x.id!==e.id); lsSave(); render(); });
+    };
+    return c;
+  };
 
   $("moneyRow").innerHTML = "";
   ["exp","inc","bal","sav"].forEach(k=>{
@@ -971,13 +1079,18 @@ function render(){
   }
 
   $("fieldLabel").textContent = {inc:"اللي دخل", sav:"المدخر لحد هسه", bal:"المتبقي", exp:"المصروف"}[page] || "";
-  // income page list
+  if(typeof updateVoiceUI==="function") updateVoiceUI();
+  // income page: fixed monthly income, then this month's entries
+  $("fixIncTotal").textContent = fixedIncSum ? fmt(fixedIncSum) : "";
+  const fil = $("fixIncList"); fil.innerHTML = "";
+  if(!fixedInc.length) fil.innerHTML = '<p class="sub" style="margin:6px 0 0">مثل الراتب أو الإيجار اللي يجيك كل شهر. ينحسب لحاله كل شهر.</p>';
+  else fixedInc.forEach(f=> fil.appendChild(itemRow("💼", f.name, "", f.amount, ()=>stopFixed(f), "حذف الدخل الثابت", ()=>openEdit("fixed", f))));
   const iv = $("incView"); iv.innerHTML = "";
   if(!incList.length){
-    iv.innerHTML = '<div class="empty">ما في دخل مسجل بهذا الشهر.<br>اكتب المبلغ فوق واحفظه.</div>';
+    iv.innerHTML = '<div class="empty">ما في دخل إضافي بهذا الشهر.<br>اضغط على المايك وگول مثلاً: صيانة 200 ألف.</div>';
   }else{
     const sec = document.createElement("div"); sec.className="day";
-    sec.innerHTML = '<div class="day-head"><h3>المبالغ اللي دخلت</h3><span>'+fmt(monthInc)+'</span></div>';
+    sec.innerHTML = '<div class="day-head"><h3>المبالغ اللي دخلت</h3><span>'+fmt(monthInc-fixedIncSum)+'</span></div>';
     incList.forEach(e=>{
       sec.appendChild(itemRow("💰", e.note||"دخل", "\u2066"+e.date.split("-").reverse().join("/")+"\u2069", e.amount,
         ()=>askConfirm("حذف دخل "+fmt(e.amount)+" د.ع؟", ()=>store.remove(e.id)), "حذف", ()=>openEdit("daily", e)));
@@ -988,8 +1101,9 @@ function render(){
   // remaining page
   // savings page list
   const sv = $("savView"); sv.innerHTML = "";
+  { const t = mkToSav(); if(t) sv.appendChild(t); }
   if(!savList.length && !fixedSav.length){
-    sv.innerHTML = '<div class="empty">ما في حركة ادخار بهذا الشهر.<br>المبلغ اللي تدخره ينطرح من المتبقي وينحفظ هنا.</div>';
+    sv.insertAdjacentHTML("beforeend", '<div class="empty">ما في حركة ادخار بهذا الشهر.<br>المبلغ اللي تدخره ينطرح من المتبقي وينحفظ هنا.</div>');
   }else{
     if(fixedSav.length){
       const fs = document.createElement("div"); fs.className="day";
@@ -1020,6 +1134,19 @@ function render(){
       row("المتبقي من هذا الشهر", '<span class="'+(balance<0?'neg':'')+'">'+signed(balance)+'</span>', "big")+
     '</div>';
 
+  { const t = mkToSav(); if(t) $("balView").appendChild(t); }
+  // first run: a short start guide instead of empty numbers
+  if(!expenses.length && !(settings.fixed||[]).length){
+    const w = document.createElement("div"); w.className = "homecard welcome";
+    w.innerHTML = '<h3>أهلاً بيك بمصاريفي 👋</h3><p class="sub">3 خطوات وتبدي:</p>'+
+      '<ol><li><b>الدخل:</b> ضيف راتبك كـ «دخل ثابت» مرة وحدة، وينحسب كل شهر.</li>'+
+      '<li><b>المصاريف:</b> اضغط على المايك مطولاً وگول مثلاً «لحم 20 ألف وخبز ألفين».</li>'+
+      '<li><b>الرئيسية:</b> هنا تشوف شكد بقى عندك.</li></ol>'+
+      '<div class="dlg-btns"><button type="button" class="save" id="wStart">ابدي بالدخل</button><button type="button" class="save ghost2" id="wImport">عندي نسخة سابقة</button></div>';
+    $("balView").appendChild(w);
+    w.querySelector("#wStart").onclick = ()=> setPage("inc");
+    w.querySelector("#wImport").onclick = ()=> $("menuBtn").click();
+  }
   // home tiles: month summary + top items (الرئيسية)
   {
     const spentAll = total + Math.max(0, monthSav);
@@ -1123,7 +1250,7 @@ function render(){
     const bv = $("balView"), kids = [...bv.children];
     if(kids.length>1){
       const more = document.createElement("div"); more.id = "homeMore";
-      kids.slice(1).forEach(k=>more.appendChild(k));
+      kids.slice(1).filter(k=>!k.classList.contains("welcome") && !k.classList.contains("tosav")).forEach(k=>more.appendChild(k));
       let open = false; try{ open = localStorage.getItem("masareef-more")==="1"; }catch(_){}
       more.hidden = !open;
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "morebtn";
@@ -1140,8 +1267,7 @@ function render(){
 
   const todayStr = ymd(now);
   const todayTotal = expenses.filter(e=>isExp(e) && e.date===todayStr).reduce((s,e)=>s+e.amount,0);
-  $("todayLine").textContent = isCur ? "مصروف اليوم: "+fmt(todayTotal)+" د.ع" : "عدد مصاريف الشهر: "+mList.length;
-  if(fixedSum) $("todayLine").textContent += "، منها ثابتة "+fmt(fixedSum);
+  $("todayLine").textContent = (isCur ? "مصروف اليوم: "+fmt(todayTotal)+" د.ع" : "عدد المصاريف: "+mList.length) + (fixedSum ? "  ·  الثابتة: "+fmt(fixedSum)+" د.ع" : "");
 
   const budget = settings.budget;
   const bb = $("budgetBox"); bb.innerHTML="";
@@ -1170,7 +1296,7 @@ function render(){
   $("tabDays").setAttribute("aria-selected", tab==="days");
   $("tabCats").setAttribute("aria-selected", tab==="cats");
   const v = $("view"); v.innerHTML="";
-  $("filterWrap").hidden = tab!=="days";
+  $("filterWrap").hidden = true;
   const fsum = $("filterSum"); fsum.innerHTML = ""; fsum.className = "";
   const dList = catFilter==="all" ? mList : mList.filter(e=>e.cat===catFilter);
   if(tab==="days" && catFilter!=="all"){
@@ -1292,7 +1418,7 @@ function localParse(text){
   const today = new Date(); let d = today;
   if(/البارحة|البارحه|امس|أمس/.test(t)) d = new Date(today.getTime()-864e5);
   else if(/باچر|باكر|باجر|غدا|غداً|بكرة/.test(t)) d = new Date(today.getTime()+864e5);
-  const clean = v=>v.filter(w=>!/^(×\d+|@each)$/.test(w)).filter(w=>!/^(استلمت|قبضت|وصلني|اجاني|ادخرت|وفرت)$/.test(w) || kind==="expense").join(" ").slice(0,20);
+  const clean = v=>v.filter(w=>!/^(×\d+|@each)$/.test(w)).filter(w=>!/^(استلمت|قبضت|وصلني|اجاني|ادخرت|وفرت|سحبت|حطيت|خليت)$/.test(w) || kind==="expense").join(" ").slice(0,20);
   const qtyOf = (...rs)=>{ for(const r of rs){ if(r && r.k==="w"){ const m = r.v.find(w=>/^×\d+$/.test(w)); if(m) return Number(m.slice(1)); } } return 1; };
   const eachOf = (...rs)=> rs.some(r=>r && r.v.includes("@each"));
   // pair names with prices: "name price name price" or "price name price name"
@@ -1420,12 +1546,13 @@ function saveVoiceItems(){
   voiceItems.forEach(it=>{
     const ts = Date.now()+(n++);
     if(it.kind==="income") store.add({ id:uid("i"), type:"income", amount:it.amount, note:it.note, date:it.date, ts });
-    else if(it.kind==="save") store.add({ id:uid("s"), type:"save", dir:"in", amount:it.amount, note:it.note, date:it.date, ts });
+    else if(it.kind==="save") store.add({ id:uid("s"), type:"save", dir: it.dir || "in", amount:it.amount, note:it.note, date:it.date, ts });
     else { const c = catOf({cat:it.cat}); store.add({ id:uid("e"), amount:it.amount, cat:c.id, catName:c.name, catIc:c.ic, note:it.note, date:it.date, ts }); }
     last = it;
   });
   const count = voiceItems.length;
   voiceItems = []; renderVoicePreview();
+  $("vDate").value = ymd(new Date()); showVDate();
   $("voiceText").value = "";
   if(last){ const [y,m] = last.date.split("-").map(Number); viewMonth = new Date(y,m-1,1); page = last.kind==="income"?"inc":last.kind==="save"?"sav":"exp"; render(); }
   $("voiceMsg").style.color = "var(--green)";
@@ -1442,7 +1569,21 @@ $("voiceGo").onclick = async ()=>{
     const r = await parseVoice(text);
     // Iraqi speech often drops "ألف": "مولدة ميتين" means 200,000. Under 250 with no "دينار" said = thousands.
     const saidDinar = /دينار|دنانير|د\.ع/.test(text);
-    const found = cleanItems(r.items).map(it=> (!saidDinar && it.amount>0 && it.amount<250) ? {...it, amount: it.amount*1000} : it);
+    const forced = {inc:"income", exp:"expense", sav:"save"}[page];
+    const asTab = it=>{
+      if(!forced) return it;
+      const label = (it.kind==="expense" ? (it.cat ? catOf({cat:it.cat}).name : it.newCat) : it.note) || it.name || "";
+      if(forced==="save") return {...it, kind:"save", dir: savDir, cat:"", newCat:"", name:"", note: it.kind==="save" ? it.note : label};
+      if(it.kind===forced) return it;
+      if(forced==="expense"){
+        const same = cats().find(c=>c.name===label);
+        return {...it, kind:"expense", cat: same ? same.id : "", newCat: same ? "" : (label || "متفرقات"), name: label, note:""};
+      }
+      return {...it, kind:forced, cat:"", newCat:"", name:"", note: label};
+    };
+    const chosen = $("vDate").value, today0 = ymd(new Date());
+    const withDate = it=> (chosen && chosen!==today0 && it.date===today0) ? {...it, date: chosen} : it;
+    const found = cleanItems(r.items).map(asTab).map(withDate).map(it=> (!saidDinar && it.amount>0 && it.amount<250) ? {...it, amount: it.amount*1000} : it);
     if(!found.length){ msg.textContent = "ما لگيت مبلغ بالكلام. جرب مثلاً: عسل خمسين ألف."; }
     else {
       // add to the list and empty the box, ready for the next recording
@@ -1457,8 +1598,33 @@ $("voiceGo").onclick = async ()=>{
 $("voiceText").addEventListener("input", ()=>{ $("voiceGo").hidden = !$("voiceText").value.trim(); });
 $("voiceText").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); if($("voiceText").value.trim()) $("voiceGo").click(); } });
 
+/* ---------- date for what is recorded (today unless changed) ---------- */
+function showVDate(){
+  const v = $("vDate").value, t = ymd(new Date());
+  $("vDateText").textContent = "📅 "+(!v || v===t ? "اليوم" : v===ymd(new Date(Date.now()-864e5)) ? "البارحة" : v.split("-").reverse().join("/"));
+  $("vDate").closest(".vdate").classList.toggle("set", !!v && v!==t);
+}
+$("vDate").value = ymd(new Date()); showVDate();
+$("vDate").addEventListener("change", showVDate);
+$("vDate").addEventListener("click", e=>{ try{ e.target.showPicker(); }catch(_){} });
+
 /* ---------- microphone: the browser's own speech recognition (Chrome / Edge / Samsung Internet / Safari) ---------- */
-const HINT_MIC = "اضغط على المايك مطولاً واحچي، ولما تشيل إصبعك تنضاف المواد للقائمة لحالها. مثلاً: عسل 25 ألف وخبز ألفين.";
+const VOICE_UI = {
+  bal: {t:"سجّل بالكلام",        ex:"عسل 25 ألف وخبز ألفين",          ph:"مثلاً: عسل 25 ألف، أو استلمت راتب 750 ألف"},
+  exp: {t:"سجّل مصروف بالكلام",  ex:"عسل 25 ألف وخبز ألفين",          ph:"مثلاً: عسل 25 ألف وخبز ألفين"},
+  inc: {t:"سجّل دخل بالكلام",    ex:"راتب 750 ألف وصيانة 200 ألف",     ph:"مثلاً: راتب 750 ألف"},
+  sav: {t:"سجّل ادخار بالكلام",  ex:"للسيارة 100 ألف",                 ph:"مثلاً: للسيارة 100 ألف"}
+};
+const vui = ()=> VOICE_UI[page] || VOICE_UI.bal;
+const HINT_MIC_FN = ()=> "اضغط على المايك مطولاً واحچي، ولما تشيل إصبعك تنضاف للقائمة لحالها. مثلاً: "+vui().ex+".";
+function updateVoiceUI(){
+  // the voice card lives only on المصاريف and الدخل
+  document.querySelector(".voice").hidden = !(page==="exp" || page==="inc");
+  $("voiceH").textContent = vui().t;
+  $("voiceText").placeholder = "هنا يطلع كلامك… "+vui().ph;
+  const mic = $("micBtn");
+  if(!mic.hidden && !mic.classList.contains("on")) $("voiceHint").textContent = HINT_MIC_FN();
+}
 const HINT_KB = "هذا المتصفح ما يدعم المايك. دوس على 🎤 بكيبورد الموبايل واحچي، أو افتح التطبيق بـ Chrome.";
 let startVoice = null;
 (function(){
@@ -1466,7 +1632,7 @@ let startVoice = null;
   const mic = $("micBtn");
   if(!SR){ $("voiceHint").textContent = HINT_KB; return; }
   mic.hidden = false;
-  $("voiceHint").textContent = HINT_MIC;
+  $("voiceHint").textContent = HINT_MIC_FN();
   let rec = null, base = "", finalText = "", heard = false;
   let holding = false, tapMode = false, downAt = 0;
   const msg = t=>{ $("voiceMsg").style.color = ""; $("voiceMsg").textContent = t; };
@@ -1502,7 +1668,7 @@ let startVoice = null;
       };
       rec.onend = ()=>{
         mic.classList.remove("on","hold"); mic.setAttribute("aria-label","احچي"); rec = null; tapMode = false; holding = false;
-        $("voiceHint").textContent = HINT_MIC;
+        $("voiceHint").textContent = HINT_MIC_FN();
         const v = $("voiceText").value.trim();
         if(heard && v && v!==base) $("voiceGo").click();
       };
@@ -1703,7 +1869,7 @@ function monthStats(p){
   const inMonth = e=> e.date && e.date.startsWith(p);
   const daily = expenses.filter(e=>isExp(e) && inMonth(e)).reduce((a,e)=>a+e.amount,0);
   const fixedSum = fixedExpFor(p).reduce((a,f)=>a+f.amount,0);
-  const inc = expenses.filter(e=>isInc(e) && inMonth(e)).reduce((a,e)=>a+e.amount,0);
+  const inc = expenses.filter(e=>isInc(e) && inMonth(e)).reduce((a,e)=>a+e.amount,0) + fixedIncFor(p).reduce((a,f)=>a+f.amount,0);
   const sav = expenses.filter(e=>isSav(e) && inMonth(e)).reduce((a,e)=>a+savNet(e),0) + fixedSavFor(p).reduce((a,f)=>a+f.amount,0);
   const by = {};
   expenses.filter(e=>isExp(e) && inMonth(e)).forEach(e=>{ const n = catOf(e).name; by[n] = (by[n]||0)+e.amount; });
@@ -1744,7 +1910,8 @@ async function makeReport(){
 
   // ---- tables ----
   const tables = [];
-  if(incs.length) tables.push({title:"الدخل", total:st.inc, cols:["المصدر","التاريخ","المبلغ"], rows: incs.map(e=>[e.note||"دخل", dmy(e.date), e.amount]), tone:"#15803D"});
+  const incRows = fixedIncFor(p).map(f=>[f.name, "شهري", f.amount]).concat(incs.map(e=>[e.note||"دخل", dmy(e.date), e.amount]));
+  if(incRows.length) tables.push({title:"الدخل", total:st.inc, cols:["المصدر","التاريخ","المبلغ"], rows: incRows, tone:"#15803D"});
   if(fixedL.length) tables.push({title:"المصاريف الثابتة", total:st.fixedSum, cols:["البند","","المبلغ"], rows: fixedL.map(f=>[f.name, "شهري", f.amount]), tone:"#B42318"});
   if(items.length){
     const rows = shown.map(([n,v])=>[n, v.n===2 ? "مرتين" : v.n>2 ? v.n+(v.n<=10?" مرات":" مرة") : dmy(v.last), v.sum, pctTxt(v.sum, st.daily)]);
@@ -1958,6 +2125,7 @@ let voiceAuto = false;
   if(!want) return;
   try{ history.replaceState(null, "", location.pathname); }catch(_){}
   window.addEventListener("load", ()=>{
+    if(page!=="exp" && page!=="inc") setPage("exp");
     setTimeout(()=>{
       document.querySelector(".voice").scrollIntoView({behavior:"smooth", block:"start"});
       const mic = $("micBtn");
@@ -1966,6 +2134,49 @@ let voiceAuto = false;
     }, 350);
   });
 })();
+
+/* ---------- hide amounts ---------- */
+function applyEye(on){
+  document.body.classList.toggle("hideamt", on);
+  $("eyeBtn").setAttribute("aria-pressed", String(on));
+  $("eyeBtn").setAttribute("aria-label", on ? "إظهار المبالغ" : "إخفاء المبالغ");
+}
+try{ applyEye(localStorage.getItem("masareef-hide")==="1"); }catch(_){}
+$("eyeBtn").onclick = ()=>{ const on = !document.body.classList.contains("hideamt"); applyEye(on); try{ localStorage.setItem("masareef-hide", on?"1":"0"); }catch(_){} toast(on ? "المبالغ مخفية. دوس العين حتى تظهر." : "المبالغ ظاهرة"); };
+
+/* ---------- theme ---------- */
+function applyTheme(t){
+  if(t==="light"||t==="dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.t===(t||"auto"))));
+  const dark = t==="dark" || (t!=="light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0A1220" : "#0F766E");
+}
+let themePref = "auto"; try{ themePref = localStorage.getItem("masareef-theme") || "auto"; }catch(_){}
+applyTheme(themePref);
+document.querySelectorAll("#themeSeg button").forEach(b=> b.onclick = ()=>{ themePref = b.dataset.t; try{ localStorage.setItem("masareef-theme", themePref); }catch(_){} applyTheme(themePref); });
+
+/* ---------- export to Excel (CSV) ---------- */
+$("csvBtn").onclick = async ()=>{
+  const q = v=> '"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const lines = [["النوع","التاريخ","الاسم","المبلغ (د.ع)","ملاحظة"].map(q).join(",")];
+  [...expenses].sort((a,b)=> (a.date||"").localeCompare(b.date||"") || (a.ts||0)-(b.ts||0)).forEach(e=>{
+    const type = isInc(e) ? "دخل" : isSav(e) ? (e.dir==="out" ? "سحب من الادخار" : "ادخار") : "مصروف";
+    const name = isExp(e) ? catOf(e).name : (e.note||"");
+    lines.push([type, (e.date||"").split("-").reverse().join("/"), name, e.amount, isExp(e) ? (e.note||"") : ""].map(q).join(","));
+  });
+  (settings.fixed||[]).forEach(f=>{
+    const type = f.inc ? "دخل ثابت" : f.save ? "ادخار ثابت" : "مصروف ثابت";
+    const range = "من "+f.from.split("-").reverse().join("/")+(f.to ? " إلى "+f.to.split("-").reverse().join("/") : " ولحد هسه");
+    lines.push([type, "", f.name, f.amount, range].map(q).join(","));
+  });
+  const file = new File(["\ufeff"+lines.join("\r\n")], "masareef-"+ymd(new Date())+".csv", {type:"text/csv"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"مصاريفي Excel"}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("انحفظ ملف Excel بالتنزيلات ✓");
+};
 
 /* ---------- start ---------- */
 function initStore(){
