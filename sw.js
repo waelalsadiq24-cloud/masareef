@@ -1,5 +1,5 @@
 /* مصاريفي service worker: the app opens offline; data lives in the phone's storage, not here */
-const VERSION = "masareef-v3";
+const VERSION = "masareef-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
