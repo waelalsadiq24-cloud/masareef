@@ -1307,7 +1307,7 @@ function localParse(text){
     pairs.push({amount: numRun(r.v)*(each ? qty : 1), qty, name: nameRun && nameRun.k==="w" ? clean(nameRun.v) : ""});
   }
   const list = cats().slice().sort((a,b)=>b.name.length-a.name.length);
-  const findCat = name=> name ? (list.find(c=>c.name===name) || list.find(c=>name.includes(c.name)) || list.find(c=>c.name.split(/\s+/).map(w=>w.replace(/^و/,"")).some(w=>w.length>=3 && name.includes(w)))) : null;
+  const findCat = name=> name ? (list.find(c=>c.name===name) || list.find(c=>c.name.length>=3 && (" "+name+" ").includes(" "+c.name+" "))) : null;
   return pairs.filter(p=>p.amount>0).map(p=>{
     if(kind!=="expense") return {kind, amount:p.amount, cat:"", name:"", newCat:"", note:p.name, date:ymd(d)};
     const hit = findCat(p.name);
@@ -1440,8 +1440,14 @@ $("voiceGo").onclick = async ()=>{
   const btn = $("voiceGo"); btn.disabled = true; btn.textContent = "دا أفهم الكلام…"; msg.textContent = "";
   try{
     const r = await parseVoice(text);
-    voiceItems = cleanItems(r.items);
-    if(!voiceItems.length) msg.textContent = "ما لگيت مبلغ بالكلام. جرب مثلاً: عسل خمسين ألف.";
+    const found = cleanItems(r.items);
+    if(!found.length){ msg.textContent = "ما لگيت مبلغ بالكلام. جرب مثلاً: عسل خمسين ألف."; }
+    else {
+      // add to the list and empty the box, ready for the next recording
+      voiceItems = voiceItems.concat(found);
+      $("voiceText").value = "";
+      if(voiceItems.length>found.length){ msg.style.color = "var(--gold)"; msg.textContent = "انضافت للقائمة. سجّل بعد أو دوس «احفظ الكل»."; setTimeout(()=>{ if(msg.textContent.startsWith("انضافت")){ msg.textContent = ""; msg.style.color = ""; } }, 3500); }
+    }
     renderVoicePreview();
   }finally{ btn.disabled = false; btn.textContent = "افهم الكلام"; }
 };
@@ -1463,7 +1469,7 @@ let startVoice = null;
   function startRec(){
     if(rec) return;
     base = $("voiceText").value.trim(); finalText = ""; heard = false;
-    voiceItems = []; renderVoicePreview(); msg("");
+    msg("");
     try{
       rec = new SR();
       rec.lang = "ar-IQ"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
